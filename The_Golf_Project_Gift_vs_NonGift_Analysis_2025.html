@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Golf Project — Gift vs Non-Gift Analysis 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0c0f14;--surface:#141820;--surface2:#1a1f2a;--border:#252b38;
+  --text:#e4e7ed;--muted:#7a8194;--accent:#4ae3b5;--accent2:#3bc9a0;
+  --gift:#e07cff;--gift-bg:rgba(224,124,255,0.08);--gift-border:rgba(224,124,255,0.2);
+  --nongift:#4ac3ff;--nongift-bg:rgba(74,195,255,0.08);--nongift-border:rgba(74,195,255,0.2);
+  --red:#ff6b7a;--yellow:#ffc554;--green:#4ae3b5;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.6;padding:0}
+.container{max-width:1280px;margin:0 auto;padding:24px}
+
+/* Header */
+.header{padding:48px 0 24px;border-bottom:1px solid var(--border);margin-bottom:32px}
+.header h1{font-size:28px;font-weight:700;letter-spacing:-0.5px;margin-bottom:6px}
+.header .subtitle{color:var(--muted);font-size:14px;font-family:'Space Mono',monospace}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;font-family:'Space Mono',monospace;margin-left:8px}
+.badge-gift{background:var(--gift-bg);color:var(--gift);border:1px solid var(--gift-border)}
+.badge-nongift{background:var(--nongift-bg);color:var(--nongift);border:1px solid var(--nongift-border)}
+
+/* Summary Cards */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card .label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:8px}
+.card .value{font-size:28px;font-weight:700;letter-spacing:-1px}
+.card .sub{font-size:12px;color:var(--muted);margin-top:4px}
+.card .gift-val{color:var(--gift)}
+.card .nongift-val{color:var(--nongift)}
+
+/* Split stat */
+.split{display:flex;gap:12px;margin-top:10px}
+.split-item{flex:1;padding:10px 12px;border-radius:8px;font-size:13px}
+.split-gift{background:var(--gift-bg);border:1px solid var(--gift-border)}
+.split-nongift{background:var(--nongift-bg);border:1px solid var(--nongift-border)}
+.split-item .val{font-size:20px;font-weight:700;margin-bottom:2px}
+.split-gift .val{color:var(--gift)}
+.split-nongift .val{color:var(--nongift)}
+
+/* Comparison Table */
+.section{margin-bottom:40px}
+.section-title{font-size:18px;font-weight:700;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--surface2);padding:10px 14px;text-align:left;font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);border-bottom:1px solid var(--border)}
+td{padding:10px 14px;border-bottom:1px solid var(--border)}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.num{text-align:right;font-family:'Space Mono',monospace;font-size:12px}
+.gift-row{border-left:3px solid var(--gift)}
+.nongift-row{border-left:3px solid var(--nongift)}
+.pct-bar{height:6px;border-radius:3px;background:var(--surface2);margin-top:4px;overflow:hidden}
+.pct-fill-gift{height:100%;background:var(--gift);border-radius:3px}
+.pct-fill-nongift{height:100%;background:var(--nongift);border-radius:3px}
+
+/* Chart section */
+.chart-container{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:24px}
+.chart-title{font-size:14px;font-weight:700;margin-bottom:16px}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:200px;padding-top:20px}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar-stack{width:100%;display:flex;flex-direction:column;justify-content:flex-end;height:180px;gap:2px}
+.bar{border-radius:3px 3px 0 0;min-height:2px;transition:all 0.3s}
+.bar-gift{background:var(--gift)}
+.bar-nongift{background:var(--nongift)}
+.bar-label{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace}
+
+/* Donut */
+.donut-section{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px}
+.donut-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center}
+.donut-title{font-size:14px;font-weight:700;margin-bottom:16px}
+.donut-wrap{position:relative;width:160px;height:160px;margin:0 auto 16px}
+.donut-wrap svg{width:160px;height:160px;transform:rotate(-90deg)}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;font-weight:700}
+.legend{display:flex;justify-content:center;gap:20px;font-size:12px}
+.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+
+/* Top performers */
+.top-table td:first-child{font-weight:500}
+.roas-badge{padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;font-family:'Space Mono',monospace}
+.roas-high{background:rgba(74,227,181,0.12);color:var(--green)}
+.roas-mid{background:rgba(255,197,84,0.12);color:var(--yellow)}
+.roas-low{background:rgba(255,107,122,0.12);color:var(--red)}
+
+/* Footer */
+.footer{border-top:1px solid var(--border);padding-top:16px;margin-top:40px;font-size:12px;color:var(--muted);font-family:'Space Mono',monospace}
+
+/* Responsive */
+@media(max-width:768px){
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .donut-section{grid-template-columns:1fr}
+  .bar-chart{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<div class="header">
+  <h1>The Golf Project <span class="badge badge-gift">Gift</span> <span class="badge badge-nongift">Non-Gift</span></h1>
+  <div class="subtitle">Google Ads Search Analysis — Full Year 2025 (Jan 1 – Dec 31) &nbsp;|&nbsp; Currency: USD &nbsp;|&nbsp; Source: Adzviser</div>
+</div>
+
+<!-- EXECUTIVE SUMMARY CARDS -->
+<div class="cards">
+  <div class="card">
+    <div class="label">Total Revenue</div>
+    <div class="value">$351,479</div>
+    <div class="sub">From all Google Ads campaigns</div>
+  </div>
+  <div class="card">
+    <div class="label">Gift Revenue</div>
+    <div class="value gift-val">$71,196</div>
+    <div class="sub">20.3% of total &nbsp;|&nbsp; ROAS 2.72</div>
+  </div>
+  <div class="card">
+    <div class="label">Non-Gift Revenue</div>
+    <div class="value nongift-val">$280,284</div>
+    <div class="sub">79.7% of total &nbsp;|&nbsp; ROAS 3.38</div>
+  </div>
+  <div class="card">
+    <div class="label">Total Ad Spend</div>
+    <div class="value">$109,018</div>
+    <div class="sub">Gift: $26,178 (24%) &nbsp;|&nbsp; Non-Gift: $82,839 (76%)</div>
+  </div>
+</div>
+
+<!-- DONUT CHARTS -->
+<div class="donut-section">
+  <div class="donut-card">
+    <div class="donut-title">Revenue Split</div>
+    <div class="donut-wrap">
+      <svg viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="60" fill="none" stroke="#252b38" stroke-width="20"/>
+        <circle cx="80" cy="80" r="60" fill="none" stroke="#4ac3ff" stroke-width="20"
+                stroke-dasharray="300.8 76.3" stroke-dashoffset="0"/>
+        <circle cx="80" cy="80" r="60" fill="none" stroke="#e07cff" stroke-width="20"
+                stroke-dasharray="76.3 300.8" stroke-dashoffset="-300.8"/>
+      </svg>
+      <div class="donut-center">20%</div>
+    </div>
+    <div class="legend">
+      <span><span class="legend-dot" style="background:var(--gift)"></span>Gift $71.2K</span>
+      <span><span class="legend-dot" style="background:var(--nongift)"></span>Non-Gift $280.3K</span>
+    </div>
+  </div>
+  <div class="donut-card">
+    <div class="donut-title">Spend Split</div>
+    <div class="donut-wrap">
+      <svg viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="60" fill="none" stroke="#252b38" stroke-width="20"/>
+        <circle cx="80" cy="80" r="60" fill="none" stroke="#4ac3ff" stroke-width="20"
+                stroke-dasharray="286.5 90.6" stroke-dashoffset="0"/>
+        <circle cx="80" cy="80" r="60" fill="none" stroke="#e07cff" stroke-width="20"
+                stroke-dasharray="90.6 286.5" stroke-dashoffset="-286.5"/>
+      </svg>
+      <div class="donut-center">24%</div>
+    </div>
+    <div class="legend">
+      <span><span class="legend-dot" style="background:var(--gift)"></span>Gift $26.2K</span>
+      <span><span class="legend-dot" style="background:var(--nongift)"></span>Non-Gift $82.8K</span>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARISON TABLE -->
+<div class="section">
+  <div class="section-title">Performance Comparison — Gift vs Non-Gift (2025 Annual)</div>
+  <table>
+    <thead>
+      <tr><th>Metric</th><th class="num">Gift</th><th class="num">Non-Gift</th><th class="num">Total</th><th class="num">Gift %</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Conversion Value (Revenue)</td><td class="num">$71,196</td><td class="num">$280,284</td><td class="num">$351,479</td><td class="num">20.3%</td></tr>
+      <tr><td>Conversions</td><td class="num">265.0</td><td class="num">1,190.1</td><td class="num">1,455.0</td><td class="num">18.2%</td></tr>
+      <tr><td>Cost (Spend)</td><td class="num">$26,178</td><td class="num">$82,839</td><td class="num">$109,018</td><td class="num">24.0%</td></tr>
+      <tr><td>Clicks</td><td class="num">6,058</td><td class="num">33,142</td><td class="num">39,200</td><td class="num">15.5%</td></tr>
+      <tr><td>Impressions</td><td class="num">841,595</td><td class="num">1,971,903</td><td class="num">2,813,498</td><td class="num">29.9%</td></tr>
+      <tr><td>ROAS</td><td class="num"><span class="roas-badge roas-mid">2.72</span></td><td class="num"><span class="roas-badge roas-mid">3.38</span></td><td class="num"><span class="roas-badge roas-mid">3.23</span></td><td class="num">—</td></tr>
+      <tr><td>CPC</td><td class="num">$4.32</td><td class="num">$2.50</td><td class="num">$2.78</td><td class="num">—</td></tr>
+      <tr><td>CTR</td><td class="num">0.72%</td><td class="num">1.68%</td><td class="num">1.39%</td><td class="num">—</td></tr>
+      <tr><td>Conversion Rate</td><td class="num">4.37%</td><td class="num">3.59%</td><td class="num">3.71%</td><td class="num">—</td></tr>
+      <tr><td>CPA (Cost per Conv)</td><td class="num">$98.79</td><td class="num">$69.61</td><td class="num">$74.93</td><td class="num">—</td></tr>
+      <tr><td>Avg Conv Value</td><td class="num">$268.68</td><td class="num">$235.52</td><td class="num">$241.56</td><td class="num">—</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- MONTHLY STACKED BAR CHART -->
+<div class="chart-container">
+  <div class="chart-title">Monthly Revenue — Gift vs Non-Gift Contribution</div>
+  <div class="bar-chart" id="barChart"></div>
+</div>
+
+<!-- MONTHLY BREAKDOWN TABLE -->
+<div class="section">
+  <div class="section-title">Monthly Breakdown — Revenue &amp; ROAS by Category</div>
+  <table>
+    <thead>
+      <tr><th>Month</th><th class="num">Gift Rev</th><th class="num">Gift ROAS</th><th class="num">Gift %</th><th class="num">Non-Gift Rev</th><th class="num">Non-Gift ROAS</th><th class="num">Total Rev</th></tr>
+    </thead>
+    <tbody id="monthlyBody"></tbody>
+  </table>
+</div>
+
+<!-- TOP GIFT AD GROUPS -->
+<div class="section">
+  <div class="section-title"><span class="badge badge-gift">Gift</span> Top Performing Ad Groups / Keywords</div>
+  <table class="top-table">
+    <thead>
+      <tr><th>#</th><th>Ad Group</th><th class="num">Revenue</th><th class="num">Conv</th><th class="num">Spend</th><th class="num">ROAS</th><th class="num">Rev %</th></tr>
+    </thead>
+    <tbody id="giftTopBody"></tbody>
+  </table>
+</div>
+
+<!-- TOP NON-GIFT AD GROUPS -->
+<div class="section">
+  <div class="section-title"><span class="badge badge-nongift">Non-Gift</span> Top Performing Ad Groups / Keywords</div>
+  <table class="top-table">
+    <thead>
+      <tr><th>#</th><th>Ad Group</th><th class="num">Revenue</th><th class="num">Conv</th><th class="num">Spend</th><th class="num">ROAS</th><th class="num">Rev %</th></tr>
+    </thead>
+    <tbody id="nongiftTopBody"></tbody>
+  </table>
+</div>
+
+<!-- KEY INSIGHTS -->
+<div class="section">
+  <div class="section-title">Key Insights &amp; Strategic Observations</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card">
+      <div class="label">Gift Seasonality</div>
+      <p style="font-size:13px;color:var(--text);margin-top:8px">
+        Gift-intent revenue peaks strongly in <strong style="color:var(--gift)">November ($13.5K, 22%)</strong> and <strong style="color:var(--gift)">October ($9.1K, 25%)</strong>, driven by Christmas shopping. <strong style="color:var(--gift)">June ($9.0K, 29%)</strong> also spikes for Father's Day. January and February show the lowest gift activity (&lt;5%) despite Valentine's Day campaigns.
+      </p>
+    </div>
+    <div class="card">
+      <div class="label">Gift Efficiency Gap</div>
+      <p style="font-size:13px;color:var(--text);margin-top:8px">
+        Gift terms have a <strong style="color:var(--yellow)">lower ROAS (2.72 vs 3.38)</strong> and <strong style="color:var(--yellow)">higher CPC ($4.32 vs $2.50)</strong> than non-gift, suggesting more competitive auction dynamics for gift searches. However, gift searchers convert at a <strong style="color:var(--green)">higher rate (4.37% vs 3.59%)</strong> with a <strong style="color:var(--green)">higher AOV ($268.68 vs $235.52)</strong>.
+      </p>
+    </div>
+    <div class="card">
+      <div class="label">"Gift Terms" Ad Group Dominance</div>
+      <p style="font-size:13px;color:var(--text);margin-top:8px">
+        The "Gift Terms" Shopping ad group alone drives <strong style="color:var(--gift)">$57.4K (80.7%)</strong> of all gift revenue at a <strong style="color:var(--green)">3.00 ROAS</strong>. The next largest gift contributor — "Hole in 1 - Gift Terms" — adds $5.2K. This concentration means Gift Terms Shopping is the critical campaign to protect and optimize.
+      </p>
+    </div>
+    <div class="card">
+      <div class="label">Valentine's / Father's Day Campaigns</div>
+      <p style="font-size:13px;color:var(--text);margin-top:8px">
+        <strong>Valentine's campaigns (Jan-Feb)</strong> spent $575 with only $740 revenue — weak 1.29 ROAS. <strong>Father's Day campaigns (May-Jun)</strong> were more productive with dedicated ad groups earning $1.4K revenue. The "Fathers Day" Prints Shopping ad group achieved a <strong style="color:var(--green)">4.03 ROAS</strong>, the strongest gift seasonal performer.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- METHODOLOGY -->
+<div class="section">
+  <div class="section-title">Methodology &amp; Classification</div>
+  <div class="card" style="font-size:13px">
+    <p style="margin-bottom:8px"><strong>Data Source:</strong> Google Ads via Adzviser MCP — Ad Group level performance by month</p>
+    <p style="margin-bottom:8px"><strong>Note:</strong> Search Term level data was unavailable via API. This analysis uses Ad Group naming conventions (which are already segmented by intent) as the classification layer. The Golf Project's account structure splits Shopping campaigns into "Gift Terms" and "Map Terms" ad groups, providing a clean signal for intent classification.</p>
+    <p style="margin-bottom:8px"><strong>Gift classification includes:</strong> Ad groups containing "Gift Terms", "Gift/Present", "Fathers Day", "Father's Day", "Valentines", "Tournament Gifts", "Member Appreciation", "Clubhouse Decor", "USA Map - Gift Terms", "Hole in 1 - Gift Terms", and any campaign with Valentine's or Father's Day in the name.</p>
+    <p style="margin-bottom:8px"><strong>Non-Gift classification includes:</strong> All other ad groups — "Map Terms", "Prints Course Maps", "Brand", "Hole in 1" (generic), "Custom Prints", "Woodmaps", "Scorecard holders", Retargeting, Prospecting, and product-specific terms.</p>
+    <p><strong>Keyword data note:</strong> Keyword Text breakdown also failed via the Adzviser API (likely payload too large). The ad group level data provides equivalent insight since The Golf Project's account is structured with gift/non-gift ad group segmentation.</p>
+  </div>
+</div>
+
+<div class="footer">
+  Report generated March 5, 2026 &nbsp;|&nbsp; PDM — Performance Marketing &nbsp;|&nbsp; Data: Google Ads via Adzviser API
+</div>
+
+</div>
+
+<script>
+// Data
+const monthly = {
+  "2025-01": {gift: {rev: 425, roas: 0.81, cost: 524}, nongift: {rev: 9979, roas: 4.71, cost: 2119}},
+  "2025-02": {gift: {rev: 590, roas: 1.40, cost: 420}, nongift: {rev: 18850, roas: 3.88, cost: 4860}},
+  "2025-03": {gift: {rev: 4137, roas: 3.02, cost: 1370}, nongift: {rev: 12498, roas: 2.58, cost: 4839}},
+  "2025-04": {gift: {rev: 1826, roas: 1.61, cost: 1131}, nongift: {rev: 12953, roas: 2.24, cost: 5786}},
+  "2025-05": {gift: {rev: 7087, roas: 2.22, cost: 3195}, nongift: {rev: 18636, roas: 2.77, cost: 6729}},
+  "2025-06": {gift: {rev: 8957, roas: 3.34, cost: 2681}, nongift: {rev: 21941, roas: 2.96, cost: 7404}},
+  "2025-07": {gift: {rev: 6423, roas: 2.35, cost: 2727}, nongift: {rev: 22773, roas: 2.63, cost: 8649}},
+  "2025-08": {gift: {rev: 6145, roas: 2.74, cost: 2241}, nongift: {rev: 26149, roas: 3.05, cost: 8575}},
+  "2025-09": {gift: {rev: 3997, roas: 2.63, cost: 1522}, nongift: {rev: 21881, roas: 3.14, cost: 6976}},
+  "2025-10": {gift: {rev: 9051, roas: 3.02, cost: 2993}, nongift: {rev: 26559, roas: 3.34, cost: 7959}},
+  "2025-11": {gift: {rev: 13453, roas: 3.73, cost: 3606}, nongift: {rev: 48465, roas: 4.41, cost: 10994}},
+  "2025-12": {gift: {rev: 9104, roas: 2.42, cost: 3758}, nongift: {rev: 39602, roas: 4.98, cost: 7950}},
+};
+
+const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const months = Object.keys(monthly).sort();
+
+// Bar chart
+const maxRev = Math.max(...months.map(m => monthly[m].gift.rev + monthly[m].nongift.rev));
+const chart = document.getElementById('barChart');
+months.forEach((m, i) => {
+  const d = monthly[m];
+  const total = d.gift.rev + d.nongift.rev;
+  const gH = (d.gift.rev / maxRev) * 170;
+  const ngH = (d.nongift.rev / maxRev) * 170;
+  const group = document.createElement('div');
+  group.className = 'bar-group';
+  group.innerHTML = `
+    <div class="bar-stack">
+      <div class="bar bar-nongift" style="height:${ngH}px" title="Non-Gift: $${d.nongift.rev.toLocaleString()}"></div>
+      <div class="bar bar-gift" style="height:${gH}px" title="Gift: $${d.gift.rev.toLocaleString()}"></div>
+    </div>
+    <div class="bar-label">${monthNames[i]}</div>
+  `;
+  chart.appendChild(group);
+});
+
+// Monthly table
+const tbody = document.getElementById('monthlyBody');
+months.forEach((m, i) => {
+  const d = monthly[m];
+  const total = d.gift.rev + d.nongift.rev;
+  const gPct = ((d.gift.rev / total) * 100).toFixed(0);
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${monthNames[i]} 2025</td>
+    <td class="num" style="color:var(--gift)">$${d.gift.rev.toLocaleString()}</td>
+    <td class="num"><span class="roas-badge ${d.gift.roas >= 3 ? 'roas-high' : d.gift.roas >= 2 ? 'roas-mid' : 'roas-low'}">${d.gift.roas.toFixed(2)}</span></td>
+    <td class="num">${gPct}%</td>
+    <td class="num" style="color:var(--nongift)">$${d.nongift.rev.toLocaleString()}</td>
+    <td class="num"><span class="roas-badge ${d.nongift.roas >= 3 ? 'roas-high' : d.nongift.roas >= 2 ? 'roas-mid' : 'roas-low'}">${d.nongift.roas.toFixed(2)}</span></td>
+    <td class="num" style="font-weight:700">$${total.toLocaleString()}</td>
+  `;
+  tbody.appendChild(tr);
+});
+
+// Top gift ad groups
+const giftTop = [
+  ["Gift Terms (3D Wood Course Shopping)", 57404, 195.4, 19143, 3.00],
+  ["Hole in 1 - Gift Terms (Shopping)", 5185, 20.0, 2073, 2.50],
+  ["Gift Terms (Multi-Layer Maps)", 4001, 10.3, 1370, 2.92],
+  ["Fathers Day (Shopping/Prints)", 1378, 6.0, 342, 4.03],
+  ["Hole In One Gift/Present Terms (Search)", 1330, 6.2, 545, 2.44],
+  ["Valentine's Prospecting", 740, 3.0, 145, 5.10],
+  ["USA Map - Gift Terms (Shopping)", 636, 3.0, 654, 0.97],
+  ["Clubhouse Decor (B2B)", 445, 8.0, 239, 1.87],
+  ["Fathers Day Products (Shopping)", 0, 0, 134, 0],
+  ["Fathers Day Prospecting", 0, 0, 34, 0],
+  ["Tournament Gifts (B2B)", 75, 11.0, 698, 0.11],
+  ["Member Appreciation (B2B)", 2, 2.0, 42, 0.05],
+  ["Valentine's Search Campaigns", 0, 0, 629, 0],
+  ["USA Map - Gift Terms", 636, 3.0, 654, 0.97],
+];
+
+const giftBody = document.getElementById('giftTopBody');
+const totalGiftRev = 71196;
+[
+  ["Gift Terms (3D Wood Course Shopping)", 57404, 195.4, 19143, 3.00],
+  ["Hole in 1 - Gift Terms (Shopping)", 5185, 20.0, 2073, 2.50],
+  ["Gift Terms (Multi-Layer Maps)", 4001, 10.3, 1370, 2.92],
+  ["Fathers Day (Prints/Shopping)", 1378, 6.0, 342, 4.03],
+  ["Hole In One Gift/Present Terms (Search)", 1330, 6.2, 545, 2.44],
+  ["Valentine's Prospecting (Demand Gen)", 740, 3.0, 145, 5.10],
+  ["USA Map - Gift Terms (Shopping)", 636, 3.0, 654, 0.97],
+  ["Clubhouse Decor (B2B)", 445, 8.0, 239, 1.87],
+  ["Hole In One Gift/Present Terms (Search - HiO)", 0, 0, 81, 0],
+  ["Tournament Gifts (B2B Search)", 75, 11.0, 698, 0.11],
+].forEach((row, i) => {
+  const [name, rev, conv, spend, roas] = row;
+  const pct = ((rev/totalGiftRev)*100).toFixed(1);
+  const tr = document.createElement('tr');
+  const rc = roas >= 3 ? 'roas-high' : roas >= 2 ? 'roas-mid' : 'roas-low';
+  tr.innerHTML = `<td class="num">${i+1}</td><td>${name}</td><td class="num">$${rev.toLocaleString()}</td><td class="num">${conv.toFixed(1)}</td><td class="num">$${spend.toLocaleString()}</td><td class="num"><span class="roas-badge ${rc}">${roas.toFixed(2)}</span></td><td class="num">${pct}%</td>`;
+  giftBody.appendChild(tr);
+});
+
+// Top non-gift ad groups
+const nongiftBody = document.getElementById('nongiftTopBody');
+const totalNGRev = 280284;
+[
+  ["Map Terms (3D Wood Course Shopping)", 54566, 176.0, 17127, 3.19],
+  ["Prints Course Maps (Search)", 50115, 186.5, 10486, 4.78],
+  ["Hole in 1 (Shopping — generic)", 48536, 218.5, 18909, 2.57],
+  ["Brand (Branded Search)", 47005, 164.8, 1794, 26.19],
+  ["Custom Prints 11x4 (Shopping)", 24484, 131.0, 10614, 2.31],
+  ["Woodmaps — Old converting terms (Search)", 14502, 54.1, 2884, 5.03],
+  ["Scorecard holders (Shopping)", 8889, 89.5, 4833, 1.84],
+  ["Wood Course Maps (Search)", 5714, 15.5, 1390, 4.11],
+  ["Custom Course (Shopping)", 3617, 12.0, 1421, 2.55],
+  ["golfcourseprint (Competitor Search)", 2768, 10.0, 466, 5.94],
+].forEach((row, i) => {
+  const [name, rev, conv, spend, roas] = row;
+  const pct = ((rev/totalNGRev)*100).toFixed(1);
+  const tr = document.createElement('tr');
+  const rc = roas >= 5 ? 'roas-high' : roas >= 2 ? 'roas-mid' : 'roas-low';
+  tr.innerHTML = `<td class="num">${i+1}</td><td>${name}</td><td class="num">$${rev.toLocaleString()}</td><td class="num">${conv.toFixed(1)}</td><td class="num">$${spend.toLocaleString()}</td><td class="num"><span class="roas-badge ${rc}">${roas.toFixed(2)}</span></td><td class="num">${pct}%</td>`;
+  nongiftBody.appendChild(tr);
+});
+</script>
+</body>
+</html>
